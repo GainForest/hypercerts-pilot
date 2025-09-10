@@ -3,6 +3,8 @@
   "module": "index.ts",
   "type": "module",
   "devDependencies": {
+    "@atproto/lex-cli": "^0.9.5",
+    "@atproto/lexicon": "^0.5.1",
     "@rollup/plugin-commonjs": "^28.0.6",
     "@rollup/plugin-json": "^6.1.0",
     "@rollup/plugin-node-resolve": "^16.0.1",
@@ -15,5 +17,9 @@
   },
   "peerDependencies": {
     "typescript": "^5.9.2"
+  },
+  "dependencies": {
+    "@atproto/api": "^0.16.9",
+    "@atproto/common-web": "^0.4.3"
   }
 }
