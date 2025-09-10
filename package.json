@@ -2,6 +2,9 @@
   "name": "hypercerts-pilot",
   "module": "index.ts",
   "type": "module",
+  "scripts": {
+    "lexgen": "lex gen-server ./lexicon-types ./lexicons/*"
+  },
   "devDependencies": {
     "@atproto/lex-cli": "^0.9.5",
     "@atproto/lexicon": "^0.5.1",
