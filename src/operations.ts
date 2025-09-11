@@ -1,37 +1,15 @@
-import {
-  Agent,
-  ComAtprotoRepoGetRecord,
-  ComAtprotoRepoListRecords,
-} from "@atproto/api";
-import type { SessionManager } from "@atproto/api/dist/session-manager";
+import { validateRecord } from "@/impact-lexicon/impactclaim";
+import { type Agent } from "@atproto/api";
 import { TID } from "@atproto/common-web";
-import {
-  validateRecord,
-  type Record as ImpactClaimRecord,
-} from "@/impact-lexicon/impactclaim";
+import { formatGetRecordResponse, formatListRecordsResponse } from "src/helper";
+import type { ImpactClaimPayload } from "types";
+import { HYPERCERT_COLLECTION } from "./constants";
 
-type ImpactClaimPayload = Omit<ImpactClaimRecord, "$type">;
-
-const collection = "com.hypercert.impactclaim";
-
-const formatListRecordsResponse = (
-  response: ComAtprotoRepoListRecords.Response
-) => {
-  return response.data.records.map(record => ({
-    ...record.value,
-    uri: record.uri,
-  }));
-};
-
-const formatGetRecordResponse = (
-  response: ComAtprotoRepoGetRecord.Response
-) => {
-  return { ...response.data.value, uri: response.data.uri };
-};
+const collection = HYPERCERT_COLLECTION;
 
 export async function createImpactClaim(
   payload: ImpactClaimPayload,
-  session: SessionManager
+  agent: Agent
 ) {
   try {
     const record = {
@@ -43,8 +21,6 @@ export async function createImpactClaim(
       console.log(validationResult.error.message);
       throw validationResult.error;
     }
-
-    const agent = new Agent(session);
     const res = await agent.com.atproto.repo.putRecord({
       repo: agent.assertDid,
       collection,
@@ -59,9 +35,8 @@ export async function createImpactClaim(
   }
 }
 
-export async function listImpactClaims(session: SessionManager) {
+export async function listImpactClaims(agent: Agent) {
   try {
-    const agent = new Agent(session);
     const res = await agent.com.atproto.repo.listRecords({
       repo: agent.assertDid,
       collection,
@@ -78,9 +53,8 @@ export async function listImpactClaims(session: SessionManager) {
   }
 }
 
-export async function getImpactClaim(rkey: string, session: SessionManager) {
+export async function getImpactClaim(rkey: string, agent: Agent) {
   try {
-    const agent = new Agent(session);
     const res = await agent.com.atproto.repo.getRecord({
       repo: agent.assertDid,
       collection,
@@ -98,15 +72,13 @@ export async function getImpactClaim(rkey: string, session: SessionManager) {
 export async function updateImpactClaim(
   payload: ImpactClaimPayload,
   rkey: string,
-  session: SessionManager
+  agent: Agent
 ) {
   try {
-    const recordData = getImpactClaim(rkey, session);
     const record = {
       ...payload,
       $type: collection,
     };
-    const agent = new Agent(session);
     const res = await agent.com.atproto.repo.putRecord({
       repo: agent.assertDid,
       collection,
